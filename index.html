@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kerstdiner Familie Veenstra &amp; Pasmans — 24 december 2026</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23133A2E'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='none' stroke='%23D4AF37' stroke-width='4'/%3E%3Cpath d='M32 19L45 32L32 45L19 32Z' fill='%23D4AF37'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- =====================================================================
+       TOEGANGSSCHERM (Kerstwoord + Naam kiezen)
+       ===================================================================== -->
+  <div id="view-login" class="deco-pattern" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem 1rem;">
+    <div class="deco-frame" style="width: 100%; max-width: 680px; padding: 2.25rem 1.75rem; background: rgba(255,255,255,0.92);">
+      <div class="deco-corner tl"></div>
+      <div class="deco-corner tr"></div>
+      <div class="deco-corner bl"></div>
+      <div class="deco-corner br"></div>
+
+      <div style="text-align: center; margin-bottom: 1.75rem;">
+        <div class="deco-divider" style="margin-bottom: 0.75rem;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L22 12L12 22L2 12L12 2Z" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 6.5L17.5 12L12 17.5L6.5 12L12 6.5Z" fill="currentColor" opacity="0.85"/>
+          </svg>
+        </div>
+        <p class="kicker" id="login-subtitle">Kerstavond • 24 december 2026</p>
+        <h1 class="hero-title" id="login-title" style="font-size: clamp(1.7rem, 4vw, 2.5rem);">Kerstdiner<br/>Veenstra &amp; Pasmans</h1>
+        <p class="hero-meta" id="login-address">Jongkindstraat 1 • Eindhoven</p>
+      </div>
+
+      <!-- Stap 1: Kerstwoord -->
+      <div id="login-step-code" style="max-width: 380px; margin: 0 auto;">
+        <form id="form-access-code" novalidate>
+          <div class="field">
+            <label class="field-label" for="input-access-code">Voer het kerstwoord in</label>
+            <input type="password" id="input-access-code" placeholder="Kerstwoord..." autocomplete="off" required />
+            <p id="access-code-error" class="hidden" style="color: var(--danger-text); font-size: 0.82rem; margin: 0.45rem 0 0;">
+              Dat kerstwoord klopt helaas niet. Probeer het nog eens!
+            </p>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Naar binnen</button>
+        </form>
+      </div>
+
+      <!-- Stap 2: Naam kiezen -->
+      <div id="login-step-name" class="hidden">
+        <div style="text-align: center; margin-bottom: 1rem;">
+          <p class="kicker">Welkom!</p>
+          <h2 class="font-deco" style="font-size: 1.55rem; margin: 0.2rem 0 0.35rem; text-transform: uppercase; letter-spacing: 0.05em;">Wie ben je?</h2>
+          <p class="muted" style="font-size: 0.86rem; margin: 0;">Klik op je eigen naam om je gegevens in te vullen of het menu te bekijken.</p>
+        </div>
+        <div id="guest-picker-grid" class="guest-grid"></div>
+        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--gold-divider); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+          <span class="muted" style="font-size: 0.78rem;">Je kunt later altijd van naam wisselen (bijv. om voor Ben of Tim in te vullen).</span>
+          <button type="button" id="btn-back-to-code" class="btn btn-outline btn-sm">Uitloggen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       HOOFDAPP
+       ===================================================================== -->
+  <div id="app-shell" class="hidden">
+
+    <!-- Bovenste gebruikersbalk -->
+    <div class="user-strip">
+      <div class="container" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0;">
+        <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+          <span>Ingelogd als <strong id="current-user-name">—</strong></span>
+          <span id="storage-mode-badge" class="badge badge-muted">Lokaal (teststand)</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" id="btn-switch-user" class="btn btn-outline btn-sm">Wissel persoon</button>
+          <button type="button" id="btn-logout" class="btn btn-outline btn-sm">Uitloggen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Art Deco Site Header -->
+    <header class="site-header deco-pattern">
+      <div class="hero-inner deco-frame">
+        <div class="deco-corner tl"></div>
+        <div class="deco-corner tr"></div>
+        <div class="deco-corner bl"></div>
+        <div class="deco-corner br"></div>
+
+        <div class="deco-divider" style="margin-bottom: 0.55rem;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L22 12L12 22L2 12L12 2Z" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 6.5L17.5 12L12 17.5L6.5 12L12 6.5Z" fill="currentColor" opacity="0.85"/>
+          </svg>
+        </div>
+        <p class="kicker" id="header-subtitle">Kerstavond • 24 december 2026</p>
+        <h1 class="hero-title" id="header-title">Kerstdiner Veenstra &amp; Pasmans</h1>
+        <p class="hero-meta" id="header-address">Jongkindstraat 1 • Eindhoven</p>
+
+        <!-- Live Aftelklok -->
+        <div class="countdown-grid" aria-label="Aftelklok tot kerstavond">
+          <div class="countdown-box">
+            <div class="countdown-num" id="cd-days">--</div>
+            <div class="countdown-label">Dagen</div>
+          </div>
+          <div class="countdown-box">
+            <div class="countdown-num" id="cd-hours">--</div>
+            <div class="countdown-label">Uur</div>
+          </div>
+          <div class="countdown-box">
+            <div class="countdown-num" id="cd-mins">--</div>
+            <div class="countdown-label">Min</div>
+          </div>
+          <div class="countdown-box">
+            <div class="countdown-num" id="cd-secs">--</div>
+            <div class="countdown-label">Sec</div>
+          </div>
+        </div>
+
+        <!-- Navigatie -->
+        <nav class="nav-bar" aria-label="Hoofdnavigatie">
+          <button type="button" class="nav-btn active" data-screen="home">Start</button>
+          <button type="button" class="nav-btn" data-screen="mijn">Mijn Deelname</button>
+          <button type="button" class="nav-btn" data-screen="menu">Het Menu</button>
+          <button type="button" class="nav-btn" data-screen="admin">Beheer</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container" style="padding-top: 1.75rem; padding-bottom: 3.5rem;">
+
+      <!-- SCHERM 1: STARTPAGINA -->
+      <section id="screen-home" class="screen-section" style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <p class="kicker">Welkom</p>
+              <h2 class="card-title" id="home-welcome-heading">Fijn dat je erbij bent!</h2>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary btn-sm" data-goto="mijn">Mijn gegevens invullen</button>
+              <button type="button" class="btn btn-outline btn-sm" data-goto="menu">Bekijk het menu</button>
+            </div>
+          </div>
+          <p style="margin-top: 0;">
+            Wat gezellig dat we op <strong>kerstavond (24 december 2026)</strong> met z'n allen kerst vieren bij ons thuis aan de <strong>Jongkindstraat 1 in Eindhoven</strong>!
+            Op deze pagina verzamelen we samen het menu, jullie aankomsttijden, dieetwensen en voorkeuren. Je hoeft nog niet alles meteen te weten — je kunt op elk moment terugkomen om iets aan te vullen of aan te passen.
+          </p>
+
+          <div class="timeline" style="margin-top: 1.25rem;">
+            <div class="timeline-item">
+              <div class="kicker">Middag</div>
+              <div class="timeline-time">± 15:00 uur</div>
+              <div class="muted" style="font-size: 0.86rem;">Koffie &amp; thee met kersttaart / cake</div>
+            </div>
+            <div class="timeline-item">
+              <div class="kicker">Avond</div>
+              <div class="timeline-time">± 17:00 uur</div>
+              <div class="muted" style="font-size: 0.86rem;">Start gezamenlijk kerstdiner</div>
+            </div>
+            <div class="timeline-item">
+              <div class="kicker">Natafelen</div>
+              <div class="timeline-time">Later op de avond</div>
+              <div class="muted" style="font-size: 0.86rem;">Gezellige borrelplanken</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Persoonlijke status -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <p class="kicker">Jouw status</p>
+                <h2 class="card-title">Overzicht voor <span id="home-user-first">—</span></h2>
+              </div>
+            </div>
+            <div id="home-personal-summary"></div>
+          </div>
+
+          <!-- Groepsoverzicht -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <p class="kicker">Familie</p>
+                <h2 class="card-title">Wie komt er?</h2>
+              </div>
+              <span id="home-rsvp-count" class="badge badge-green">0 aangemeld</span>
+            </div>
+            <div id="home-group-summary"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCHERM 2: MIJN DEELNAME -->
+      <section id="screen-mijn" class="screen-section hidden">
+        <div id="mijn-content"></div>
+      </section>
+
+      <!-- SCHERM 3: HET MENU & DIEETWENSEN -->
+      <section id="screen-menu" class="screen-section hidden">
+        <div id="menu-content"></div>
+      </section>
+
+      <!-- SCHERM 4: BEHEER (HOST-DASHBOARD) -->
+      <section id="screen-admin" class="screen-section hidden">
+        <!-- Pincode scherm -->
+        <div id="admin-lock" class="card" style="max-width: 440px; margin: 1rem auto; text-align: center;">
+          <div class="deco-divider" style="margin-bottom: 0.75rem;"><span>◆</span></div>
+          <p class="kicker">Alleen voor hosts</p>
+          <h2 class="card-title" style="margin-bottom: 0.5rem;">Host-dashboard</h2>
+          <p class="muted" style="font-size: 0.88rem; margin-bottom: 1.25rem;">
+            Voer de beheerders-pincode in voor de overzichten, verzoeken, keukenplanning, kostenverrekening en printbare menukaart.
+          </p>
+          <form id="form-admin-pin" novalidate>
+            <div class="field" style="text-align: left;">
+              <label class="field-label" for="input-admin-pin">Pincode</label>
+              <input type="password" inputmode="numeric" id="input-admin-pin" placeholder="4 cijfers..." autocomplete="off" required />
+              <p id="admin-pin-error" class="hidden" style="color: var(--danger-text); font-size: 0.82rem; margin: 0.4rem 0 0;">
+                Onjuiste pincode. Probeer het opnieuw.
+              </p>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Ontgrendelen</button>
+          </form>
+        </div>
+
+        <!-- Ontgrendeld dashboard -->
+        <div id="admin-dashboard" class="hidden"></div>
+      </section>
+
+    </main>
+
+    <footer style="text-align: center; padding: 1.5rem 1rem 2.5rem; border-top: 1px solid var(--gold-divider); color: var(--green-muted); font-size: 0.78rem;">
+      <div class="deco-divider" style="margin-bottom: 0.6rem;"><span>◆</span></div>
+      Kerstdiner Familie Veenstra &amp; Pasmans • 24 december 2026 • Jongkindstraat 1, Eindhoven
+    </footer>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="hidden"></div>
+
+  <!-- Print-only Container voor de Menukaart -->
+  <div id="print-root" class="hidden"></div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Optionele Supabase client (wordt alleen gebruikt als SUPABASE_URL in config.js is ingevuld) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
